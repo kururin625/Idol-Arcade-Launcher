@@ -92,10 +92,9 @@ class Launcher:
         loader = self.loader
         files = loader.files() if loader.installed else []
         mods = self.active_mods()
-        n = len(mods)
-        builtin = builtinmods.enabled(self.cfg)
-        if builtin:
-            log("Built-in mods: %s." % ", ".join(b.name for b in builtin))
+        n = len(self.library.enabled())   # the Mods list; Free play and Button labels are settings
+        for b in builtinmods.enabled(self.cfg):
+            log("%s: on." % builtinmods.label(b.key))
         labels = self.key_labels(log) if any(m.key_labels for m in mods) else None
         fps_folder = framerate.write_mod(self.cfg.data_dir, self.cfg["frame_rate"])
         if fps_folder:

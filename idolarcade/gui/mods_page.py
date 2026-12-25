@@ -7,7 +7,6 @@ from tkinter import ttk
 
 from . import msgbox as messagebox
 
-from .. import builtinmods
 from .. import mods as modlib
 from .. import sifacpatch
 from ..config import APP_NAME, open_path
@@ -20,7 +19,7 @@ HELP = (
     "replacement inside it, e.g.  ui/ui_title.pac/texture.pac/event_title_img_1.png\n"
     "Textures can be .png or .dds - they are converted automatically. Use the Asset explorer "
     "to find files and to start a mod from them. Mods lower in the list win conflicts, and every "
-    "mod in the list wins over the built-in mods (Game settings → Built-in mods). Your game folder "
+    "mod in the list wins over Free play and Button labels (Game settings). Your game folder "
     "is never modified."
 )
 
@@ -170,8 +169,7 @@ class ModsPage(ttk.Frame):
             for mod in added:
                 self.app.log("Added mod '%s' from the watched folder" % mod.name)
             for name in self.lib.skipped_builtin:
-                self.app.log("Left out '%s' from the watched folder: it is a built-in mod now "
-                             "(Game settings → Built-in mods)" % name)
+                self.app.log("Left out '%s' from the watched folder: it is a setting on the Game settings page now" % name)
             self._changed()
 
         def failed(exc):
@@ -204,10 +202,9 @@ class ModsPage(ttk.Frame):
             self.tree.selection_set(sel[0])
         n = len(self.lib.ordered())
         dup = len(self.lib.hidden)
-        n_builtin = len(builtinmods.enabled(self.app.cfg))
-        self.summary.configure(text="%d built-in mod%s on; %d mod%s in the list, %d active%s. Changes apply "
+        self.summary.configure(text="%d mod%s in the list, %d active%s. Changes apply "
                                "the next time you press Play."
-                               % (n_builtin, "" if n_builtin == 1 else "s", n, "" if n == 1 else "s",
+                               % (n, "" if n == 1 else "s",
                                   len(self.lib.enabled()),
                                   ", %d duplicate%s hidden" % (dup, "" if dup == 1 else "s") if dup else ""))
         self.show_details()
@@ -323,9 +320,9 @@ class ModsPage(ttk.Frame):
             skipped = list(self.lib.skipped_builtin)
             self._changed()
             if skipped:
-                messagebox.showinfo(APP_NAME, "These mods come with the launcher now, so they were not "
-                                    "added to the list:\n\n%s\n\nTurn them on with their check boxes under "
-                                    "Built-in mods on the Game settings page." % "\n".join(skipped), parent=self)
+                messagebox.showinfo(APP_NAME, "These are settings in the launcher now, so they were not "
+                                    "added to the list:\n\n%s\n\nTurn them on with Free play and Button "
+                                    "labels on the Game settings page." % "\n".join(skipped), parent=self)
             if not mods:
                 return
             self.tree.selection_set([m.id for m in mods])

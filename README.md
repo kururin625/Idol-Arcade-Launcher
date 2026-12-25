@@ -4,7 +4,7 @@ An unofficial, open-source launcher and mod manager for the arcade rhythm game
 **Love Live! School idol festival \~after school ACTIVITY\~** (Next Stage 2.4.1),
 for Windows, Linux and macOS.
 
-[Download](../../releases/latest) · [Built-in mods](#built-in-mods) · [Making mods](#making-mods) · [Legal](#legal)
+[Download](../../releases/latest) · [Making mods](#making-mods) · [Legal](#legal)
 
 > [!IMPORTANT]
 > Idol Arcade Launcher contains **no game files, no artwork from the game and no
@@ -47,7 +47,14 @@ for Windows, Linux and macOS.
 - **Hide the mouse**: the cursor disappears from the game window after 3
   seconds without moving and comes back when you move the mouse, or only during
   lives if you prefer. Change it on the Game settings page.
-- **Built-in mods**: tick them on the Game settings page, nothing to download.
+- **Free play**: start a game without inserting coins. It sets the game's
+  operator setting *Play mode* to *Free play*; untick it and the setting goes
+  back. Off by default; turn it on on the Game settings page.
+- **Button labels**: shows which key or controller button plays each rhythm
+  button, on the nine buttons and on every note. The labels follow your
+  bindings and switch as you play between keyboard keys and Xbox, PlayStation
+  or Steam Deck buttons (or pick one set under **Controls → Button labels**).
+  Off by default; turn it on on the Game settings page.
 - **Your own mods**: install mods from a `.zip` or folder, turn them on and
   off, and change their order. Your game folder is **never modified**; mods are
   applied to a separate copy.
@@ -151,34 +158,6 @@ both:
   Input gives the game** ticked (the default), the game reads the slot Steam
   picked.
 
-<a id="built-in-mods"></a>
-
-## Built-in mods
-
-Tick the ones you want under **Built-in mods** on the **Game settings** page
-(hover over one to see what it does), then press **Play**. They are all off
-until you tick them, and turning one off undoes it completely. They only work
-with Next Stage 2.4.1, and they all work together.
-
-A mod is built in only if it contains **none of the game's own content** (no
-text, images, sounds or models), **unlocks nothing** and **leaves the game's
-online and card checks alone**. Free Play Mode changes one of the game's own
-operator settings. Keybind Labels adds new code and icons, applied to the copy
-the launcher makes of your own game.
-
-| Mod | What it does |
-|---|---|
-| **Free Play Mode** | Start a game without inserting coins. It sets the operator setting **Play mode** to **Free play**; turn it off and the setting goes back. |
-| **Keybind Labels** | Shows which key or controller button plays each rhythm button, on the nine buttons and on every note. The labels follow your bindings in **Controls** and switch as you play: keyboard keys when you use the keyboard, Xbox, PlayStation or Steam Deck buttons when you use a controller (or pick one set under **Controls → Button labels**). The icons are drawn by this project's own build script. |
-
-Translations, and other mods that carry the game's text or art, are not built
-in and are not hosted here. You can still add mods you have yourself on the
-**Mods** page.
-
-Had these as separate downloads from the old SIFAC Mods page? The launcher
-notices the copies in your Mods list the first time it starts, ticks the
-matching boxes for the ones that were on and removes the copies.
-
 <a id="making-mods"></a>
 
 ## Making mods
@@ -276,7 +255,7 @@ python3 -m idolarcade status          # what's installed, what's missing
 python3 -m idolarcade play            # build and start the game
 python3 -m idolarcade install-loader SifacPatch-windows-x64.zip
 python3 -m idolarcade mods | import <zip> | enable/disable/remove <name>
-python3 -m idolarcade enable free_play      # built-in mods too (see `mods`)
+python3 -m idolarcade enable free_play      # Free play (Game settings); keybind_labels: Button labels
 python3 -m idolarcade ls ui/ui_title.pac texture.pac
 python3 -m idolarcade extract ui/ui_title.pac out/ --images png
 ```
@@ -295,7 +274,7 @@ folder isn't writable, it goes into your user data folder
 | Folder | Contents |
 |---|---|
 | `data/mods/` | your mods |
-| `data/builtin/` | the built-in mods in use, and the launcher's own game patches |
+| `data/builtin/` | the launcher's own game patches (frame rate, resolution, free play, button labels...) |
 | `data/loader/SifacPatch/` | the installed SifacPatch and its `SifacPatch.ini` |
 | `data/instance/` | the copy the game runs from: links to your game files, plus patched files |
 | `data/cache/` | patched archives, reused between launches |
@@ -313,10 +292,10 @@ python3 -m unittest discover -s tests -t .
 (AppImage, macOS apps and the Windows .exe) on Linux; the Windows build needs
 Wine.
 
-The built-in mods live in `idolarcade/builtin_mods/`, laid out like any other
-mod. Their sources are in `source/`:
+Free play and Button labels are made like mods and live in
+`idolarcade/builtin_mods/`, laid out like any other mod. Their sources are in `source/`:
 
-- `source/keybind-labels/`: `keylabels.s` is the code Keybind Labels adds to
+- `source/keybind-labels/`: `keylabels.s` is the code Button labels adds to
   `ll3.exe` (a section of its own at 0x140c3a000); `build.py` assembles it and
   draws the label icons (needs GNU binutils, Pillow and the Noto Sans fonts).
 - `source/menu-controls/`, `source/quit-screen/`, `source/mouse-hide/` and
@@ -325,7 +304,7 @@ mod. Their sources are in `source/`:
 Only the Python standard library is used. The tests create fake game folders in
 a temporary directory and never touch a real installation.
 
-Contributions follow the same rule as the built-in mods: no game files, game
+Contributions follow the same rule as the rest of the launcher: no game files, game
 text or game art in the repository, nothing that unlocks content, and nothing
 that gets around copy protection, card checks or online checks.
 

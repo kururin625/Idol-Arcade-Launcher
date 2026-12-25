@@ -267,11 +267,11 @@ class GameSettingsPage(_IniPage):
     title = "Game settings"
 
     def build_without_loader(self) -> bool:
-        self._builtin_box()      # the built-in mods don't need SifacPatch's settings
+        self._free_play_box()        # these don't need SifacPatch's settings
+        self._button_labels_box()
         return True
 
     def build(self) -> None:
-        self._builtin_box()
         for title, sections in GROUPS:
             box = ttk.LabelFrame(self.body, text=title, padding=12)
             box.pack(fill="x", pady=(0, 12), padx=(0, 16))
@@ -282,6 +282,8 @@ class GameSettingsPage(_IniPage):
                     row += 1
         self._frame_rate_box()
         self._render_box()
+        self._free_play_box()
+        self._button_labels_box()
         self._quit_box()
         self._mouse_box()
         ttk.Label(self.body, style="Muted.TLabel", wraplength=760, justify="left", text=(
@@ -289,37 +291,38 @@ class GameSettingsPage(_IniPage):
             "setting for an explanation.")).pack(
             anchor="w", padx=(0, 16))
 
-    def _builtin_box(self) -> None:
-        """A check box for each mod that comes with the launcher (see :mod:`builtinmods`)."""
+    def _option_box(self, key: str, title: str, text: str, note: str) -> None:
+        """One check-box setting that is applied like a mod (see :mod:`builtinmods`)."""
         from .. import builtinmods
         cfg = self.app.cfg
-        box = ttk.LabelFrame(self.body, text="Built-in mods", padding=12)
+        box = ttk.LabelFrame(self.body, text=title, padding=12)
         box.pack(fill="x", pady=(0, 12), padx=(0, 16))
+        on = tk.BooleanVar(value=builtinmods.is_enabled(cfg, key))
 
-        def changed(key, var):
-            builtinmods.set_enabled(cfg, key, bool(var.get()))
+        def changed():
+            builtinmods.set_enabled(cfg, key, bool(on.get()))
             self.app.save_config()
-            self.app.log("%s: %s" % (builtinmods.BY_KEY[key].name, "on" if var.get() else "off"))
-            self.saved_lbl.configure(text="\u2714 Saved: %s %s" % (builtinmods.BY_KEY[key].name,
-                                                                  "on" if var.get() else "off"))
+            state = "on" if on.get() else "off"
+            self.app.log("%s: %s" % (builtinmods.label(key), state))
+            self.saved_lbl.configure(text="\u2714 Saved: %s %s" % (builtinmods.label(key), state))
             if "home" in self.app.pages:
                 self.app.pages["home"].refresh()
-        for row, b in enumerate(builtinmods.BUILTINS):
-            var = tk.BooleanVar(value=builtinmods.is_enabled(cfg, b.key))
-            cb = ttk.Checkbutton(box, text=b.name, variable=var,
-                                 command=lambda k=b.key, v=var: changed(k, v))
-            cb.grid(row=row, column=0, sticky="w", padx=(0, 16), pady=2)
-            ttk.Label(box, text=b.summary, style="Muted.TLabel").grid(row=row, column=1, sticky="w", pady=2)
-            try:
-                version, desc = builtinmods.describe(b)
-            except OSError:
-                version, desc = "", ""
-            ToolTip(cb, "%s%s\n\n%s" % (b.name, " %s" % version if version else "", desc))
-        ttk.Label(box, text="Tick a mod to turn it on; "
-                  "it is used the next time the game starts. Turning one off undoes it completely. Mods "
-                  "you add on the Mods page win over these where both change the same file.",
-                  style="Muted.TLabel", wraplength=760, justify="left").grid(
-            row=len(builtinmods.BUILTINS), column=0, columnspan=2, sticky="w", pady=(8, 0))
+        ttk.Checkbutton(box, text=text, variable=on, command=changed).grid(row=0, column=0, sticky="w")
+        ttk.Label(box, text=note, style="Muted.TLabel", wraplength=760, justify="left").grid(
+            row=1, column=0, sticky="w", pady=(6, 0))
+
+    def _free_play_box(self) -> None:
+        self._option_box(
+            "free_play", "Free play", "Start a game without inserting coins",
+            "Sets the game's operator setting Play mode to Free play. Untick it and the setting goes back.")
+
+    def _button_labels_box(self) -> None:
+        self._option_box(
+            "keybind_labels", "Button labels",
+            "Show your keys or controller buttons on the rhythm buttons and notes",
+            "The labels follow your bindings in Controls and switch as you play: keyboard keys when you "
+            "use the keyboard, Xbox, PlayStation or Steam Deck buttons when you use a controller. Pick one "
+            "set instead under Controls \u2192 Button labels.")
 
     def _frame_rate_box(self) -> None:
         """The frame-rate cap (see :mod:`framerate`): a list of common rates, or type any number."""
@@ -540,7 +543,7 @@ class ControlsPage(_IniPage):
             self.app.save_config()
             show_detected()
         cb.bind("<<ComboboxSelected>>", changed)
-        ttk.Label(box, text="Used by Keybind Labels (a built-in mod, under Game settings) and other mods that show "
+        ttk.Label(box, text="Used by Button labels (Game settings) and by mods that show "
                   "your keys or controller buttons on the nine rhythm "
                   "buttons. The labels follow the bindings above. On Automatic they change while you play: "
                   "press a bound key and they show keys, press a controller button and they show buttons.",

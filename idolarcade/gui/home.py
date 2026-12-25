@@ -7,7 +7,7 @@ from tkinter import ttk
 
 from . import msgbox as messagebox
 
-from .. import builtinmods, runner, sifacpatch
+from .. import runner, sifacpatch
 from ..config import APP_NAME, check_game_dir, open_path, open_url
 from . import filedialogs as filedialog
 
@@ -148,9 +148,9 @@ class HomePage(ttk.Frame):
         else:
             d.configure(text="Not ready - see below")
         v, d = self.cards["mods"]
-        n_on = self.launcher.active_count()
+        n_on = len(lib.enabled())
         v.configure(text="%d active" % n_on, style="PanelH2.TLabel")
-        d.configure(text="%d built in, %d added" % (len(builtinmods.BUILTINS), len(lib.ordered())))
+        d.configure(text="%d added" % len(lib.ordered()))
 
         # checklist
         for w in self.checklist.winfo_children():

@@ -23,12 +23,12 @@ def _cli(argv) -> int:
     p.add_argument("folder")
     p = sub.add_parser("install-loader", help="install SifacPatch from its zip")
     p.add_argument("zip")
-    sub.add_parser("mods", help="list the built-in mods and the added mods in load order")
+    sub.add_parser("mods", help="list the added mods in load order")
     p = sub.add_parser("import", help="import a mod (.zip or folder; a bundle of several mods adds each one)")
     p.add_argument("path")
     for name in ("enable", "disable", "remove"):
-        p = sub.add_parser(name, help="%s a mod (enable/disable also take a built-in mod's name, "
-                                      "e.g. free_play)" % name)
+        p = sub.add_parser(name, help="%s a mod (enable/disable also take the Game settings "
+                                      "free_play and keybind_labels)" % name)
         p.add_argument("mod_id")
     p = sub.add_parser("ls", help="list an archive (optionally inside a nested archive)")
     p.add_argument("pac")
@@ -102,7 +102,8 @@ def _cli(argv) -> int:
         print("Loader      : %s" % launcher.loader.describe())
         print("Runner      : %s" % runner.runner_status(cfg)[1])
         print("Data folder : %s" % cfg.data_dir)
-        print("Built-in    : %s" % (", ".join(b.name for b in builtinmods.enabled(cfg)) or "none on"))
+        for b in builtinmods.BUILTINS:
+            print("%-12s: %s" % (builtinmods.label(b.key), "on" if builtinmods.is_enabled(cfg, b.key) else "off"))
         print("Mods        : %d (%d enabled)" % (len(launcher.library.ordered()), len(launcher.library.enabled())))
         for p in launcher.problems():
             print("  ! " + p)
@@ -116,9 +117,6 @@ def _cli(argv) -> int:
         print(launcher.install_loader(args.zip).describe())
         return 0
     if args.cmd == "mods":
-        on_keys = builtinmods.states(cfg)
-        for b in builtinmods.BUILTINS:
-            print("[%s] %-30s %s (built in)" % ("x" if on_keys[b.key] else " ", b.key, b.name))
         for mod, on in launcher.library.ordered():
             print("[%s] %-30s %s" % ("x" if on else " ", mod.id, mod.name))
         return 0
@@ -126,7 +124,7 @@ def _cli(argv) -> int:
         for mod in launcher.library.import_all(args.path, cfg.game_dir):
             print("Imported %s (%d files)" % (mod.id, len(mod.files())))
         for name in launcher.library.skipped_builtin:
-            print("Skipped %s: it is built in now (idolarcade enable %s)"
+            print("Skipped %s: it is a setting now (idolarcade enable %s)"
                   % (name, builtinmods.find(name).key if builtinmods.find(name) else name))
         cfg.save()
         return 0
@@ -134,7 +132,7 @@ def _cli(argv) -> int:
         b = builtinmods.find(args.mod_id) if args.mod_id not in launcher.library.mods else None
         if b:
             builtinmods.set_enabled(cfg, b.key, args.cmd == "enable")
-            print("%s (built in): %s" % (b.name, "on" if args.cmd == "enable" else "off"))
+            print("%s: %s" % (builtinmods.label(b.key), "on" if args.cmd == "enable" else "off"))
         else:
             launcher.library.set_enabled(args.mod_id, args.cmd == "enable")
         cfg.save()

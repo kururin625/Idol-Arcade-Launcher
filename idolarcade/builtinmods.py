@@ -1,10 +1,12 @@
-"""Built-in mods: the kururin625 mods that ship with the launcher, turned on and off with check boxes.
+"""Game options that are made like mods: Free play and Button labels on the Game settings page.
 
 They used to be separate downloads (the SIFAC-Mods repository); now their
 files live in ``idolarcade/builtin_mods/<folder>/`` and are built like any
 other mod. Only mods that contain none of the game's own text, art or other
-content, unlock nothing and get around no protection are built in. On/off
-states are kept in the config as ``builtin_mods`` ({key: bool}). Built-in mods load before the mods in the Mods list, so a
+content, unlock nothing and get around no protection come with the launcher. They are the
+"Free play" and "Button labels" check boxes on the Game settings page, shown
+like the frame-rate and resolution settings. On/off states are kept
+in the config as ``builtin_mods`` ({key: bool}). They load before the mods in the Mods list, so a
 mod in the list wins where both change the same file.
 
 Each built-in mod is copied into ``<data>/builtin/mods/<folder>`` before use
@@ -49,6 +51,13 @@ BUILTINS: List[Builtin] = [
             "Your keys or controller buttons on the rhythm buttons and notes"),
 ]
 BY_KEY: Dict[str, Builtin] = {b.key: b for b in BUILTINS}
+
+# What the user sees: these are settings on the Game settings page, not mods.
+LABELS: Dict[str, str] = {"free_play": "Free play", "keybind_labels": "Button labels"}
+
+
+def label(key: str) -> str:
+    return LABELS.get(key, BY_KEY[key].name if key in BY_KEY else key)
 
 
 def _names(b: Builtin) -> List[str]:
@@ -133,7 +142,7 @@ def sync(data_dir: str, b: Builtin, source_root: str = PACKAGE_MODS) -> str:
     """Copy built-in mod *b* into the data folder if its files changed; return the copy's folder."""
     src = os.path.join(source_root, b.folder)
     if not os.path.isdir(src):
-        raise FileNotFoundError("The built-in mod %s is missing from the launcher (%s)." % (b.name, src))
+        raise FileNotFoundError("The mod %s is missing from the launcher (%s)." % (b.name, src))
     root = installed_dir(data_dir)
     dest = os.path.join(root, b.folder)
     sig = signature(src)
@@ -195,8 +204,8 @@ def migrate(cfg: Config, library, log=print) -> bool:
         except OSError as exc:
             log("Could not delete the old copy of %s (%s): %s" % (mod.name, mod.folder, exc))
     if copies:
-        log("%s %s built into the launcher now: the copies in your Mods list were removed and "
-            "their on/off state moved to the Built-in mods check boxes."
-            % (", ".join(sorted({BY_KEY[match(m)].name for m in copies})),
+        log("%s %s a setting on the Game settings page now: the copies in your Mods list were removed "
+            "and their on/off state moved to the settings."
+            % (", ".join(sorted({label(match(m)) for m in copies})),
                "is" if len({match(m) for m in copies}) == 1 else "are"))
     return True
