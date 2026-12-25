@@ -1,0 +1,26 @@
+# Launcher data (settings, mods, game folder copy, Wine prefix) - never commit
+/data/
+
+# Never commit game files or third-party binaries
+*.pac
+*.exe
+*.dll
+*.zip
+*.7z
+*.rar
+SifacPatch*.ini
+*.pem
+# ...except the built-in mods' folders named after the archives they edit
+!/idolarcade/builtin_mods/**/*.pac
+
+
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.spec
+.venv/
+.DS_Store
+Thumbs.db
+
+/packaging/downloads/

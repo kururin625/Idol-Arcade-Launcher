@@ -1,0 +1,57 @@
+{
+  "name": "Keybind Labels",
+  "version": "1.2",
+  "author": "kururin625",
+  "description": "Shows which key or controller button plays each of the nine rhythm buttons, on the buttons and on every note. The labels follow your bindings in Controls and change as you play: keyboard keys when you use the keyboard, your controller's buttons (Xbox, PlayStation or Steam Deck) when you use a controller.",
+  "key_labels": {
+    "atlas": "ui/ui_ingame.pac/texture.pac/ui_zkeylabels.png",
+    "atlas_controller": "ui/ui_ingame.pac/texture.pac/ui_zkeylabels_pad.png",
+    "icons": "icons",
+    "cell": [
+      192,
+      384
+    ],
+    "centres": [
+      [
+        96,
+        192
+      ],
+      [
+        96,
+        192
+      ],
+      [
+        96,
+        192
+      ],
+      [
+        96,
+        192
+      ],
+      [
+        96,
+        72
+      ],
+      [
+        96,
+        192
+      ],
+      [
+        96,
+        192
+      ],
+      [
+        96,
+        192
+      ],
+      [
+        96,
+        192
+      ]
+    ],
+    "inputs": {
+      "file": "ll3.exe",
+      "va": "0x140c3a4f1"
+    }
+  }
+}
